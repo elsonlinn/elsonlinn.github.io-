@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Elson Lin, Content Producer &amp; Photographer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+
+  :root{
+    /* ---- Creative mode tokens ---- */
+    --ink:#121212;
+    --paper:#E9E4DA;
+    --red:#D1272B;
+    --red-dark:#7A1114;
+    --gray-mid:#6B685F;
+
+    /* ---- Build mode tokens ---- */
+    --build-bg:#FAFAF7;
+    --purple:#7C5CFF;
+    --teal:#14B8A6;
+    --coral:#FF6B4A;
+    --amber:#FFB020;
+    --pink:#EC4899;
+
+    --font-display:'Anton', sans-serif;
+    --font-body:'Archivo', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+    --font-name:'Archivo', sans-serif; /* rounder O than Anton, used for the hero name */
+    --font-build:'Poppins', sans-serif;
+  }
+
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    font-family:var(--font-body);
+    color:var(--ink);
+    background:var(--paper);
+    overflow-x:hidden;
+    transition:background .5s ease;
+  }
+  body.mode-build{ background:var(--build-bg); }
+
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; cursor:pointer; }
+
+  /* ============ MODE TOGGLE ============ */
+  .mode-toggle{
+    position:fixed;
+    top:20px;
+    right:20px;
+    z-index:100;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    border-radius:999px;
+    padding:10px 18px 10px 14px;
+    font-family:var(--font-mono);
+    font-size:13px;
+    letter-spacing:.04em;
+    box-shadow:0 4px 14px rgba(0,0,0,.25);
+  }
+  .mode-toggle svg{ width:18px; height:18px; display:block; }
+  body.mode-build .mode-toggle{ background:var(--purple); color:#fff; }
+
+  /* ============ SHARED ============ */
+  .mode-section{ height:100vh; width:100%; position:relative; overflow:hidden; display:none; }
+  .mode-section.active{ display:block; }
+
+  .hero-footer{
+    position:absolute;
+    right:32px;
+    bottom:36px;
+    z-index:45;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-end;
+    gap:10px;
+    font-family:var(--font-mono);
+    font-size:13px;
+    color:var(--paper);
+    text-align:right;
+  }
+  .footer-socials{
+    display:flex;
+    gap:12px;
+  }
+  .footer-socials a{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:48px;
+    height:48px;
+    border-radius:50%;
+    border:1px solid rgba(233,228,218,.4);
+    transition:background .2s ease, border-color .2s ease;
+  }
+  .footer-socials a:hover{
+    background:var(--red);
+    border-color:var(--red);
+  }
+  .footer-socials svg{ width:24px; height:24px; display:block; }
+  .build-footer{
+    position:absolute;
+    left:0; right:0; bottom:0;
+    z-index:20;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:12px;
+    padding:16px 32px;
+    font-family:var(--font-build);
+    font-size:13px;
+    border-top:1px solid rgba(0,0,0,.12);
+    background:var(--build-bg);
+  }
+  .build-footer-socials{
+    display:flex;
+    gap:12px;
+  }
+  .build-footer-socials a{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:36px;
+    height:36px;
+    border-radius:50%;
+    border:1px solid rgba(18,18,18,.25);
+    color:var(--ink);
+    transition:background .2s ease, border-color .2s ease, color .2s ease;
+  }
+  .build-footer-socials a:hover{
+    background:var(--purple);
+    border-color:var(--purple);
+    color:#fff;
+  }
+  .build-footer-socials svg{ width:18px; height:18px; display:block; }
+
+  /* ============ CREATIVE MODE ============ */
+  /*
+    HERO LAYERING, how this works, front to back:
+      1. .hero-bg        the halftone photo itself            (z-index 1)
+      2. .name-fill       solid-color name text                (z-index 2, BELOW cutout)
+      3. .hero-cutout     transparent PNG cutout of you         (z-index 3)
+      4. .name-outline    same name text, outline-only          (z-index 4, ABOVE cutout)
+      5. .hero-nav        white nav text, floating over everything (z-index 4)
+
+    Name text: solid wherever it sits on empty background, and turns
+    into an outline wherever it overlaps your cutout, so the cutout is
+    never blocked. (Layers 1–4.)
+
+    Nav text: separate mechanism, plain white text. Hovering a nav
+    word turns the whole screen black and scrolls a two-column
+    thumbnail collage on the right (see .preview-overlay below).
+
+    TO SWAP IN YOUR REAL ASSETS:
+      - Replace .hero-bg's <svg> placeholder with
+          <img src="assets/images/hero-bg.jpg" class="hero-bg-img">
+        (your halftone photo, full-bleed)
+      - Replace .hero-cutout's <svg> placeholder with
+          <img src="assets/images/hero-cutout.png" class="hero-cutout-img">
+        (transparent PNG, just you, cut out, positioned/sized the same
+        as it appears in hero-bg.jpg)
+      - Replace each .thumb div inside a .collage-col with
+          <img src="assets/images/your-thumbnail.jpg" class="thumb">
+  */
+  .hero{
+    position:relative;
+    height:100%;
+    width:100%;
+    overflow:hidden;
+    background:var(--ink);
+  }
+  .hero-bg{ position:absolute; inset:0; z-index:1; }
+  .hero-bg svg, .hero-bg-img{ display:block; width:100%; height:100%; object-fit:cover; }
+  .hero-bg .halftone-overlay{
+    position:absolute;
+    inset:0;
+    mix-blend-mode:multiply;
+    opacity:.5;
+    background-image:radial-gradient(circle, rgba(18,18,18,.9) 1px, transparent 1.4px);
+    background-size:6px 6px;
+    pointer-events:none;
+  }
+  .hero-cutout{
+    position:absolute;
+    inset:0;
+    z-index:3;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+  }
+  .hero-cutout svg, .hero-cutout-img{ height:92%; width:auto; display:block; }
+  .cutout-link{
+    position:relative;
+    display:block;
+    height:100%;
+    cursor:pointer;
+  }
+  /* Recolors the cutout's fill on hover, works on the inline SVG
+     placeholder now, and will also work once you swap in a real
+     <img class="hero-cutout-img"> IF you use an SVG cutout; for a
+     raster PNG cutout, this rule has no visible effect on its own,
+     see the note below the .about-overlay rule for that case. */
+  .cutout-link:hover svg *{
+    fill:rgba(209,39,43,.82) !important;
+    transition:fill .25s ease;
+  }
+  .cutout-link .hero-cutout-img{
+    transition:filter .25s ease;
+  }
+  /* If your cutout ends up being a photographic PNG (not a flat-color
+     SVG), this is what tints it red on hover instead: */
+  .cutout-link:hover .hero-cutout-img{
+    filter:sepia(1) saturate(6) hue-rotate(-50deg) brightness(.75);
+  }
+  .about-overlay{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    opacity:0;
+    transition:opacity .25s ease;
+    pointer-events:none;
+  }
+  .cutout-link:hover .about-overlay{ opacity:1; }
+  .about-overlay span{
+    font-family:var(--font-display);
+    font-size:clamp(1.7rem, 4.4vw, 3.1rem);
+    text-transform:uppercase;
+    letter-spacing:.01em;
+    color:#fff;
+    text-shadow:0 2px 10px rgba(0,0,0,.5);
+  }
+
+  .name-fill, .name-outline{
+    position:absolute;
+    top:50%;
+    left:0;
+    width:100%;
+    transform:translateY(-50%);
+    text-align:center;
+    font-family:var(--font-name);
+    font-weight:900;
+    font-size:clamp(2.6rem, 17vw, 14.5rem);
+    line-height:1;
+    letter-spacing:-0.015em;
+    white-space:nowrap;
+    pointer-events:none;
+  }
+  .name-fill{ z-index:2; color:var(--red); }
+  .name-outline{
+    z-index:4;
+    color:transparent;
+    -webkit-text-stroke:2px var(--red);
+  }
+
+  .hero-nav{
+    position:absolute;
+    left:32px;
+    bottom:36px;
+    z-index:45;
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+  }
+  .nav-item{ position:relative; }
+  .nav-link{
+    display:block;
+    font-family:var(--font-display);
+    font-size:clamp(1.7rem, 4.4vw, 3.1rem);
+    text-transform:uppercase;
+    letter-spacing:.01em;
+    line-height:1.05;
+    white-space:nowrap;
+    position:relative;
+    z-index:4;
+    color:#FFFFFF;
+    transition:letter-spacing .2s ease, color .2s ease;
+  }
+  .nav-item:hover .nav-link{ letter-spacing:.03em; color:var(--red); }
+
+  /* Full-screen hover preview: on hovering a nav word, the whole screen
+     goes black and a two-column collage of thumbnails scrolls
+     continuously on the right (one column up, one down). JS toggles
+     the ".active" class on the matching .preview-overlay, see the
+     script at the bottom of the page. Swap each empty .thumb div for
+     a real <img src="assets/images/..." class="thumb"> once you have
+     your images; keep each column's list duplicated (written twice)
+     so the loop stays seamless. */
+  .preview-overlay{
+    position:fixed;
+    inset:0;
+    z-index:40;
+    background:#000;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .35s ease;
+    display:flex;
+    align-items:center;
+  }
+  .preview-overlay.active{ opacity:1; }
+
+  .preview-collage{
+    flex:1 1 auto;
+    height:100%;
+    display:flex;
+    gap:14px;
+    padding:6vh 5vw;
+    overflow:hidden;
+  }
+  .collage-col{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    gap:14px;
+    animation:collageScrollUp 22s linear infinite;
+  }
+  .collage-col.down{ animation-name:collageScrollDown; }
+  .collage-col .thumb{
+    flex:0 0 auto;
+    width:100%;
+    aspect-ratio:4/3;
+    background:linear-gradient(135deg, #333, #111);
+    border:1px solid rgba(255,255,255,.08);
+    display:block;
+    object-fit:cover;
+  }
+  @keyframes collageScrollUp{
+    from{ transform:translateY(0); }
+    to{ transform:translateY(-50%); }
+  }
+  @keyframes collageScrollDown{
+    from{ transform:translateY(-50%); }
+    to{ transform:translateY(0); }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .collage-col{ animation:none; }
+  }
+  @media (max-width:720px){
+    .preview-collage{ padding:8vh 6vw; }
+  }
+
+  .hero-caption{
+    position:absolute;
+    top:16px;
+    left:20px;
+    z-index:5;
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--paper);
+    opacity:.7;
+    max-width:280px;
+  }
+
+  /* ============ BUILD MODE ============ */
+  .build-hero{
+    position:relative;
+    height:14vh;
+    min-height:110px;
+    width:100%;
+    overflow:hidden;
+    background:linear-gradient(135deg, #fff 0%, #F1EEFF 100%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-direction:column;
+    text-align:center;
+    padding:10px 24px;
+  }
+  .build-hero h1{
+    font-family:var(--font-build);
+    font-weight:800;
+    font-size:clamp(1.3rem, 3.2vw, 2rem);
+    margin:0 0 4px;
+  }
+  .build-hero p{
+    font-family:var(--font-build);
+    font-weight:400;
+    font-size:12px;
+    color:var(--gray-mid);
+    max-width:520px;
+    margin:0;
+  }
+  .bubble-field{
+    position:relative;
+    width:100%;
+    height:calc(100vh - 14vh - 50px);
+    min-height:300px;
+    overflow:hidden;
+  }
+  .bubble{
+    position:absolute;
+    width:150px;
+    height:150px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    text-align:center;
+    padding:16px;
+    font-family:var(--font-build);
+    font-weight:600;
+    font-size:14px;
+    color:var(--ink);
+    cursor:grab;
+    user-select:none;
+    touch-action:none;
+    background:rgba(255,255,255,.35);
+    backdrop-filter:blur(16px) saturate(180%);
+    -webkit-backdrop-filter:blur(16px) saturate(180%);
+    border:1px solid rgba(255,255,255,.65);
+    box-shadow:
+      0 8px 26px rgba(31,38,135,.16),
+      inset 0 1px 2px rgba(255,255,255,.9),
+      inset 0 -10px 16px rgba(0,0,0,.05);
+    overflow:hidden;
+  }
+  .bubble::before{
+    content:"";
+    position:absolute;
+    top:10%;
+    left:16%;
+    width:46%;
+    height:26%;
+    background:rgba(255,255,255,.55);
+    border-radius:50%;
+    filter:blur(4px);
+    pointer-events:none;
+  }
+  .bubble span{ position:relative; z-index:1; }
+  .bubble:active{ cursor:grabbing; }
+  .bubble.purple{ background:linear-gradient(135deg, rgba(124,92,255,.45), rgba(255,255,255,.2)); }
+  .bubble.teal{ background:linear-gradient(135deg, rgba(20,184,166,.45), rgba(255,255,255,.2)); }
+  .bubble.coral{ background:linear-gradient(135deg, rgba(255,107,74,.45), rgba(255,255,255,.2)); }
+  .bubble.amber{ background:linear-gradient(135deg, rgba(255,176,32,.45), rgba(255,255,255,.2)); }
+  .bubble.pink{ background:linear-gradient(135deg, rgba(236,72,153,.45), rgba(255,255,255,.2)); }
+
+  .fart-puff{
+    position:absolute;
+    font-family:var(--font-mono);
+    font-size:20px;
+    font-weight:700;
+    color:var(--ink);
+    pointer-events:none;
+    transform:translate(-50%,-50%);
+    animation:puffUp .7s ease-out forwards;
+    z-index:5;
+  }
+  @keyframes puffUp{
+    from{ opacity:1; transform:translate(-50%,-50%) scale(.8); }
+    to{ opacity:0; transform:translate(-50%,-170%) scale(1.5); }
+  }
+
+  .project-modal{
+    position:fixed;
+    inset:0;
+    z-index:200;
+    background:rgba(18,18,18,.6);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+  .project-modal[hidden]{ display:none; }
+  .modal-card{
+    background:#fff;
+    border-radius:20px;
+    max-width:560px;
+    width:100%;
+    padding:32px;
+    position:relative;
+  }
+  .modal-card h2{ font-family:var(--font-build); font-weight:800; margin:0 0 8px; }
+  .modal-card p.tag{ font-family:var(--font-build); font-weight:500; font-size:12px; color:var(--gray-mid); margin:0 0 16px; }
+  .modal-card p.desc{ font-family:var(--font-build); font-size:14px; line-height:1.6; margin:0 0 20px; }
+  .modal-actions{ display:flex; gap:10px; flex-wrap:wrap; }
+  .modal-actions a, .modal-actions button{
+    font-family:var(--font-build);
+    font-weight:600;
+    font-size:13px;
+    padding:10px 16px;
+    border-radius:999px;
+    border:1px solid var(--ink);
+    background:none;
+  }
+  .modal-close{
+    position:absolute;
+    top:16px;
+    right:16px;
+    background:none;
+    border:none;
+    font-size:20px;
+    line-height:1;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .bubble{ transition:none; }
+  }
+</style>
+</head>
+<body class="mode-creative">
+
+  <button class="mode-toggle" id="modeToggle" aria-label="Switch site mode">
+    <svg id="toggleIconCreative" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+      <circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>
+    </svg>
+    <span id="toggleLabel">Creative mode</span>
+  </button>
+
+  <!-- ============ CREATIVE MODE ============ -->
+  <section class="mode-section active" id="creativeMode">
+
+    <div class="hero">
+
+      <!-- Layer 1: background photo (placeholder, swap for your halftone photo) -->
+      <div class="hero-bg">
+        <svg viewBox="0 0 800 600" preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+          <rect width="800" height="600" fill="#1A1A1A"/>
+          <rect width="800" height="600" fill="#241414"/>
+        </svg>
+        <div class="halftone-overlay"></div>
+      </div>
+
+      <!-- Layer 2: solid name text, sits BEHIND the cutout -->
+      <div class="name-fill" aria-hidden="true">ELSON LIN</div>
+
+      <!-- Nav: white text. Hovering triggers the matching full-screen
+           .preview-overlay below (handled in the script at the bottom). -->
+      <nav class="hero-nav">
+        <div class="nav-item" data-preview="videography">
+          <a class="nav-link" href="videography.html">Videography</a>
+        </div>
+        <div class="nav-item" data-preview="photography">
+          <a class="nav-link" href="photography.html">Photography</a>
+        </div>
+        <div class="nav-item" data-preview="on-set">
+          <a class="nav-link" href="on-set.html">On set</a>
+        </div>
+      </nav>
+
+      <!-- Layer 3: your cutout (placeholder, swap for your transparent PNG).
+           Wrapped in a link to about.html; hovering tints it red and
+           shows "ABOUT ME", see .cutout-link rules above. -->
+      <div class="hero-cutout">
+        <a class="cutout-link" href="about.html" aria-label="About me">
+          <svg viewBox="0 0 300 560" xmlns="http://www.w3.org/2000/svg">
+            <ellipse cx="150" cy="120" rx="70" ry="82" fill="#F4F4F4"/>
+            <rect x="65" y="195" width="170" height="330" rx="35" fill="#F4F4F4"/>
+            <rect x="205" y="230" width="95" height="55" rx="8" fill="#F4F4F4"/>
+            <circle cx="288" cy="258" r="20" fill="#F4F4F4"/>
+          </svg>
+          <div class="about-overlay"><span>About me</span></div>
+        </a>
+      </div>
+
+      <!-- Layer 4: outlined name text, sits ABOVE the cutout so it's never blocked -->
+      <div class="name-outline" aria-hidden="true">ELSON LIN</div>
+
+      <div class="hero-caption">[ drop-in: hero-bg.jpg (halftone photo) + hero-cutout.png (transparent cutout of you), see comments in the code ]</div>
+    </div>
+
+    <!-- Full-screen hover previews, one per nav item, matched by data-for.
+         Each column's thumbs are listed twice in a row so the scroll
+         loop is seamless. Replace the empty .thumb divs with real
+         <img src="assets/images/..." class="thumb"> tags per category. -->
+    <div class="preview-overlay" data-for="videography">
+      <div class="preview-collage">
+        <div class="collage-col">
+          <div class="thumb"></div><div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div>
+        </div>
+        <div class="collage-col down">
+          <div class="thumb"></div><div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="preview-overlay" data-for="photography">
+      <div class="preview-collage">
+        <div class="collage-col">
+          <div class="thumb"></div><div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div>
+        </div>
+        <div class="collage-col down">
+          <div class="thumb"></div><div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="preview-overlay" data-for="on-set">
+      <div class="preview-collage">
+        <div class="collage-col">
+          <div class="thumb"></div><div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div>
+        </div>
+        <div class="collage-col down">
+          <div class="thumb"></div><div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div><div class="thumb"></div>
+          <div class="thumb"></div><div class="thumb"></div>
+        </div>
+      </div>
+    </div>
+
+      <div class="hero-footer">
+        <span>elsonlinn.media@gmail.com</span>
+        <div class="footer-socials">
+          <a href="https://instagram.com/yourhandle" target="_blank" rel="noopener" aria-label="Instagram">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3" y="3" width="18" height="18" rx="5"/>
+              <circle cx="12" cy="12" r="4"/>
+              <circle cx="17.2" cy="6.8" r="1"/>
+            </svg>
+          </a>
+          <a href="https://linkedin.com/in/yourhandle" target="_blank" rel="noopener" aria-label="LinkedIn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <line x1="7.5" y1="10" x2="7.5" y2="17"/>
+              <circle cx="7.5" cy="6.8" r="1"/>
+              <path d="M11.5 17v-4.2c0-1.5 1-2.4 2.3-2.4 1.3 0 2.2.9 2.2 2.4V17"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+  </section>
+
+  <!-- ============ BUILD MODE ============ -->
+  <section class="mode-section" id="buildMode">
+
+    <div class="build-hero">
+      <h1>Elson builds things too.</h1>
+      <p>A handful of software projects, drag the bubbles around, click one to open it up.</p>
+    </div>
+
+    <div class="bubble-field" id="bubbleField">
+      <div class="bubble purple" data-title="Project one" data-tag="React · side project" data-desc="Placeholder description, swap in what this project actually does." data-repo="#" data-demo="#"><span>Project one</span></div>
+      <div class="bubble teal" data-title="Project two" data-tag="Python · script" data-desc="Placeholder description, swap in what this project actually does." data-repo="#" data-demo=""><span>Project two</span></div>
+      <div class="bubble coral" data-title="Project three" data-tag="Full-stack app" data-desc="Placeholder description, swap in what this project actually does." data-repo="#" data-demo="#"><span>Project three</span></div>
+      <div class="bubble amber" data-title="Project four" data-tag="Automation tool" data-desc="Placeholder description, swap in what this project actually does." data-repo="#" data-demo=""><span>Project four</span></div>
+      <div class="bubble pink" data-title="Project five" data-tag="Data project" data-desc="Placeholder description, swap in what this project actually does." data-repo="#" data-demo="#"><span>Project five</span></div>
+    </div>
+
+    <footer class="build-footer">
+      <span>elsonlinn.media@gmail.com</span>
+      <div class="build-footer-socials">
+        <a href="https://github.com/yourhandle" target="_blank" rel="noopener" aria-label="GitHub">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 5v-3.5c0-1 .1-1.4-.5-2 2-.2 4.5-1 4.5-4.5 0-1-.4-2-1-2.7.1-.3.4-1.4-.1-2.8 0 0-.8-.3-2.8 1a9.4 9.4 0 0 0-5 0c-2-1.3-2.8-1-2.8-1-.5 1.4-.2 2.5-.1 2.8-.6.7-1 1.7-1 2.7 0 3.5 2.4 4.3 4.4 4.5-.5.5-.5 1-.4 1.8V21"/>
+          </svg>
+        </a>
+        <a href="https://linkedin.com/in/yourhandle" target="_blank" rel="noopener" aria-label="LinkedIn">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <line x1="7.5" y1="10" x2="7.5" y2="17"/>
+            <circle cx="7.5" cy="6.8" r="1"/>
+            <path d="M11.5 17v-4.2c0-1.5 1-2.4 2.3-2.4 1.3 0 2.2.9 2.2 2.4V17"/>
+          </svg>
+        </a>
+      </div>
+    </footer>
+  </section>
+
+  <div class="project-modal" id="projectModal" hidden>
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+      <h2 id="modalTitle">Project title</h2>
+      <p class="tag" id="modalTag">tag</p>
+      <p class="desc" id="modalDesc">description</p>
+      <div class="modal-actions">
+        <a id="modalRepo" href="#" target="_blank" rel="noopener">View on GitHub</a>
+        <a id="modalDemo" href="#" target="_blank" rel="noopener">Try the demo</a>
+      </div>
+    </div>
+  </div>
+
+<script>
+  // ---------- FULLSCREEN NAV PREVIEW ----------
+  // When you hover a nav item, show the .preview-overlay whose
+  // data-for matches that item's data-preview.
+  document.querySelectorAll('.nav-item').forEach(item => {
+    const key = item.dataset.preview;
+    const overlay = document.querySelector('.preview-overlay[data-for="' + key + '"]');
+    if(!overlay) return;
+    item.addEventListener('mouseenter', () => overlay.classList.add('active'));
+    item.addEventListener('mouseleave', () => overlay.classList.remove('active'));
+    item.addEventListener('focusin', () => overlay.classList.add('active'));
+    item.addEventListener('focusout', () => overlay.classList.remove('active'));
+  });
+
+  // ---------- MODE TOGGLE ----------
+  const body = document.body;
+  const toggleBtn = document.getElementById('modeToggle');
+  const toggleLabel = document.getElementById('toggleLabel');
+  const creativeSection = document.getElementById('creativeMode');
+  const buildSection = document.getElementById('buildMode');
+
+  const apertureIcon = '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>';
+  const bracketIcon = '<path d="M8 5 L3 12 L8 19"/><path d="M16 5 L21 12 L16 19"/>';
+
+  function setMode(mode){
+    if(mode === 'build'){
+      body.classList.remove('mode-creative');
+      body.classList.add('mode-build');
+      creativeSection.classList.remove('active');
+      buildSection.classList.add('active');
+      toggleLabel.textContent = 'Build mode';
+      document.getElementById('toggleIconCreative').innerHTML = bracketIcon;
+      layoutInit(); // section is now visible, so it has real dimensions to scatter into
+    } else {
+      body.classList.remove('mode-build');
+      body.classList.add('mode-creative');
+      buildSection.classList.remove('active');
+      creativeSection.classList.add('active');
+      toggleLabel.textContent = 'Creative mode';
+      document.getElementById('toggleIconCreative').innerHTML = apertureIcon;
+    }
+  }
+
+  toggleBtn.addEventListener('click', () => {
+    const goingToBuild = body.classList.contains('mode-creative');
+    setMode(goingToBuild ? 'build' : 'creative');
+  });
+
+  // ---------- BUBBLE DRIFT + DRAG ----------
+  const field = document.getElementById('bubbleField');
+  const bubbles = Array.from(document.querySelectorAll('.bubble'));
+  const state = new Map();
+
+  function layoutInit(){
+    const w = field.clientWidth || 800;
+    const h = field.clientHeight || 500;
+    bubbles.forEach((el, i) => {
+      const size = 150;
+      const x = Math.random() * Math.max(w - size, 100);
+      const y = Math.random() * Math.max(h - size, 100);
+      const vx = (Math.random() - 0.5) * 0.28;
+      const vy = (Math.random() - 0.5) * 0.28;
+      state.set(el, {x, y, vx, vy, dragging:false, moved:0});
+      el.style.left = x + 'px';
+      el.style.top = y + 'px';
+    });
+  }
+
+  const BUBBLE_SIZE = 150;
+  const MAX_SPEED = 0.9;
+  const CRUISE_SPEED = 0.28;
+  const FART_KICK = 1.7;
+
+  function capSpeed(s){
+    const speed = Math.hypot(s.vx, s.vy);
+    if(speed > MAX_SPEED){
+      s.vx = (s.vx / speed) * MAX_SPEED;
+      s.vy = (s.vy / speed) * MAX_SPEED;
+    }
+  }
+
+  function spawnFart(x, y){
+    const puff = document.createElement('div');
+    puff.className = 'fart-puff';
+    puff.textContent = '💨';
+    puff.style.left = x + 'px';
+    puff.style.top = y + 'px';
+    field.appendChild(puff);
+    setTimeout(() => puff.remove(), 700);
+  }
+
+  // Each bubble farts on its own independent random timer, and gets
+  // launched off in a random direction at a burst of speed, the
+  // burst decays back to normal cruising speed over a second or two
+  // (see the decay step in tick()).
+  function scheduleBubbleFart(el){
+    const delay = 3000 + Math.random() * 6000;
+    setTimeout(() => {
+      const s = state.get(el);
+      if(s && !s.dragging){
+        spawnFart(s.x + BUBBLE_SIZE / 2, s.y + BUBBLE_SIZE / 2);
+        const angle = Math.random() * Math.PI * 2;
+        s.vx = Math.cos(angle) * FART_KICK;
+        s.vy = Math.sin(angle) * FART_KICK;
+      }
+      scheduleBubbleFart(el);
+    }, delay);
+  }
+
+  function resolveCollisions(){
+    for(let i = 0; i < bubbles.length; i++){
+      for(let j = i + 1; j < bubbles.length; j++){
+        const a = bubbles[i], b = bubbles[j];
+        const sa = state.get(a), sb = state.get(b);
+        if(sa.dragging || sb.dragging) continue;
+
+        const ax = sa.x + BUBBLE_SIZE / 2, ay = sa.y + BUBBLE_SIZE / 2;
+        const bx = sb.x + BUBBLE_SIZE / 2, by = sb.y + BUBBLE_SIZE / 2;
+        const dx = bx - ax, dy = by - ay;
+        const dist = Math.hypot(dx, dy) || 0.01;
+        const minDist = BUBBLE_SIZE;
+
+        if(dist < minDist){
+          const nx = dx / dist, ny = dy / dist;
+          const overlap = minDist - dist;
+
+          sa.x -= nx * overlap / 2; sa.y -= ny * overlap / 2;
+          sb.x += nx * overlap / 2; sb.y += ny * overlap / 2;
+
+          const dotA = sa.vx * nx + sa.vy * ny;
+          const dotB = sb.vx * nx + sb.vy * ny;
+          sa.vx += (dotB - dotA) * nx; sa.vy += (dotB - dotA) * ny;
+          sb.vx += (dotA - dotB) * nx; sb.vy += (dotA - dotB) * ny;
+          capSpeed(sa); capSpeed(sb);
+        }
+      }
+    }
+  }
+
+  function tick(){
+    const w = field.clientWidth;
+    const h = field.clientHeight;
+    bubbles.forEach(el => {
+      const s = state.get(el);
+      if(!s.dragging){
+        // decay any fart burst back toward normal cruising speed
+        const speed = Math.hypot(s.vx, s.vy);
+        if(speed > CRUISE_SPEED){
+          const decayed = Math.max(CRUISE_SPEED, speed * 0.985);
+          s.vx = (s.vx / speed) * decayed;
+          s.vy = (s.vy / speed) * decayed;
+        }
+        s.x += s.vx;
+        s.y += s.vy;
+        if(s.x <= 0 || s.x >= w - BUBBLE_SIZE) s.vx *= -1;
+        if(s.y <= 0 || s.y >= h - BUBBLE_SIZE) s.vy *= -1;
+        s.x = Math.max(0, Math.min(w - BUBBLE_SIZE, s.x));
+        s.y = Math.max(0, Math.min(h - BUBBLE_SIZE, s.y));
+      }
+    });
+    resolveCollisions();
+    bubbles.forEach(el => {
+      const s = state.get(el);
+      el.style.left = s.x + 'px';
+      el.style.top = s.y + 'px';
+    });
+    requestAnimationFrame(tick);
+  }
+
+  bubbles.forEach(el => {
+    el.addEventListener('pointerdown', (e) => {
+      const s = state.get(el);
+      s.dragging = true;
+      s.moved = 0;
+      el.setPointerCapture(e.pointerId);
+      const startX = e.clientX, startY = e.clientY;
+      const startLeft = s.x, startTop = s.y;
+
+      function onMove(ev){
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        s.moved += Math.abs(dx) + Math.abs(dy);
+        const w = field.clientWidth, h = field.clientHeight;
+        s.x = Math.max(0, Math.min(w - BUBBLE_SIZE, startLeft + dx));
+        s.y = Math.max(0, Math.min(h - BUBBLE_SIZE, startTop + dy));
+        el.style.left = s.x + 'px';
+        el.style.top = s.y + 'px';
+      }
+      function onUp(){
+        s.dragging = false;
+        s.vx = (Math.random() - 0.5) * 0.28;
+        s.vy = (Math.random() - 0.5) * 0.28;
+        el.removeEventListener('pointermove', onMove);
+        el.removeEventListener('pointerup', onUp);
+        if(s.moved < 6){ openModal(el); }
+      }
+      el.addEventListener('pointermove', onMove);
+      el.addEventListener('pointerup', onUp);
+    });
+  });
+
+  window.addEventListener('resize', layoutInit);
+  layoutInit();
+  requestAnimationFrame(tick);
+  bubbles.forEach(scheduleBubbleFart);
+
+  // Lets other pages link straight into Build mode via index.html#build.
+  // Placed last so all the bubble field setup above has already run.
+  if(window.location.hash === '#build'){
+    setMode('build');
+  }
+
+  // ---------- PROJECT MODAL ----------
+  const modal = document.getElementById('projectModal');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalTag = document.getElementById('modalTag');
+  const modalDesc = document.getElementById('modalDesc');
+  const modalRepo = document.getElementById('modalRepo');
+  const modalDemo = document.getElementById('modalDemo');
+
+  function openModal(el){
+    modalTitle.textContent = el.dataset.title;
+    modalTag.textContent = el.dataset.tag;
+    modalDesc.textContent = el.dataset.desc;
+    modalRepo.href = el.dataset.repo || '#';
+    if(el.dataset.demo){
+      modalDemo.style.display = 'inline-block';
+      modalDemo.href = el.dataset.demo;
+    } else {
+      modalDemo.style.display = 'none';
+    }
+    modal.hidden = false;
+  }
+  document.getElementById('modalClose').addEventListener('click', () => modal.hidden = true);
+  modal.addEventListener('click', (e) => { if(e.target === modal) modal.hidden = true; });
+</script>
+</body>
+</html>

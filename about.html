@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About, Elson Lin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700,900&display=swap">
+<style>
+  :root{
+    --ink:#121212;
+    --paper:#E9E4DA;
+    --red:#D1272B;
+    --gray-mid:#9A9689;
+
+    --font-display:'Anton', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+    --font-client:'Satoshi', sans-serif;
+  }
+
+  *{ box-sizing:border-box; }
+  html{ scroll-behavior:smooth; }
+  body{
+    margin:0;
+    font-family:var(--font-client);
+    background:var(--ink);
+    color:var(--paper);
+  }
+  a{ color:inherit; text-decoration:none; }
+
+  /* ============ TOP BAR ============ */
+  .topbar{
+    position:fixed;
+    top:0; left:0; right:0;
+    z-index:100;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:18px 28px;
+    background:linear-gradient(180deg, rgba(18,18,18,.92) 0%, rgba(18,18,18,0) 100%);
+  }
+  .topbar-home{
+    font-family:var(--font-client);
+    font-weight:900;
+    font-size:1.1rem;
+    letter-spacing:.02em;
+  }
+  .topbar-links{
+    display:flex;
+    align-items:center;
+    gap:22px;
+    font-family:var(--font-mono);
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+  }
+  .topbar-links a{ opacity:.7; transition:opacity .2s ease, color .2s ease; }
+  .topbar-links a:hover{ opacity:1; color:var(--red); }
+  .topbar-links a.current{ opacity:1; color:var(--red); }
+  .topbar-toggle{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:999px;
+    padding:7px 14px 7px 10px;
+  }
+  .topbar-toggle svg{ width:14px; height:14px; }
+
+  /* ============ BIO ============ */
+  .bio{
+    padding:150px 28px 60px;
+    max-width:1100px;
+    margin:0 auto;
+    display:grid;
+    grid-template-columns:260px 1fr;
+    gap:48px;
+    align-items:start;
+  }
+  .bio h1{
+    font-family:var(--font-display);
+    font-size:clamp(2.6rem, 8vw, 5rem);
+    line-height:.9;
+    color:var(--red);
+    text-transform:uppercase;
+    margin:0 0 20px;
+  }
+  .bio p{
+    font-size:15px;
+    line-height:1.7;
+    color:var(--paper);
+    max-width:560px;
+    margin:0 0 16px;
+  }
+  .bio-photo{
+    aspect-ratio:3/4;
+    background:linear-gradient(135deg, #2a2a2a, #111);
+    position:relative;
+    overflow:hidden;
+  }
+  .bio-photo::before{
+    content:"";
+    position:absolute;
+    inset:0;
+    background-image:radial-gradient(circle, rgba(255,255,255,.06) 1px, transparent 1.2px);
+    background-size:5px 5px;
+  }
+  .bio-photo span{
+    position:absolute;
+    bottom:10px;
+    left:10px;
+    font-family:var(--font-mono);
+    font-size:10px;
+    color:rgba(233,228,218,.5);
+  }
+  .focus-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:20px;
+  }
+  .focus-tags span{
+    font-family:var(--font-mono);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.04em;
+    border:1px solid rgba(233,228,218,.3);
+    border-radius:999px;
+    padding:6px 12px;
+    color:var(--gray-mid);
+  }
+
+  /* ============ PROCESS ============ */
+  .process{
+    padding:60px 28px 70px;
+    border-top:1px solid rgba(233,228,218,.12);
+  }
+  .process-inner{
+    max-width:1100px;
+    margin:0 auto;
+  }
+  .process h2{
+    font-family:var(--font-display);
+    font-size:clamp(1.8rem, 5vw, 2.8rem);
+    text-transform:uppercase;
+    color:var(--red);
+    margin:0 0 30px;
+  }
+  .process-steps{
+    display:grid;
+    grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
+    gap:24px;
+  }
+  .process-step .step-num{
+    font-family:var(--font-mono);
+    font-size:12px;
+    color:var(--red);
+    display:block;
+    margin-bottom:8px;
+  }
+  .process-step h3{
+    font-family:var(--font-client);
+    font-weight:700;
+    font-size:18px;
+    margin:0 0 6px;
+  }
+  .process-step p{
+    font-size:13px;
+    line-height:1.6;
+    color:var(--gray-mid);
+    margin:0;
+  }
+
+  /* ============ CLIENT ENGAGEMENT CTA ============ */
+  .engage-cta{
+    padding:80px 28px;
+    border-top:1px solid rgba(233,228,218,.12);
+    text-align:center;
+  }
+  .engage-cta h2{
+    font-family:var(--font-display);
+    font-size:clamp(1.8rem, 5vw, 3.2rem);
+    text-transform:uppercase;
+    color:var(--red);
+    margin:0 0 16px;
+  }
+  .engage-cta p{
+    font-size:15px;
+    line-height:1.6;
+    color:var(--gray-mid);
+    max-width:520px;
+    margin:0 auto 26px;
+  }
+  .engage-cta a.engage-btn{
+    display:inline-block;
+    font-family:var(--font-mono);
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.05em;
+    color:var(--ink);
+    background:var(--paper);
+    padding:14px 30px;
+    border-radius:999px;
+    transition:background .2s ease, color .2s ease;
+  }
+  .engage-cta a.engage-btn:hover{ background:var(--red); color:#fff; }
+
+  /* ============ FOOTER ============ */
+  .page-footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:14px;
+    padding:28px;
+    border-top:1px solid rgba(233,228,218,.12);
+    font-family:var(--font-mono);
+    font-size:13px;
+  }
+  .footer-socials{ display:flex; gap:12px; }
+  .footer-socials a{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:40px;
+    height:40px;
+    border-radius:50%;
+    border:1px solid rgba(233,228,218,.4);
+    transition:background .2s ease, border-color .2s ease;
+  }
+  .footer-socials a:hover{ background:var(--red); border-color:var(--red); }
+  .footer-socials svg{ width:20px; height:20px; display:block; }
+
+  @media (max-width:720px){
+    .topbar-links{ display:none; }
+    .bio{ grid-template-columns:1fr; }
+    .bio-photo{ max-width:260px; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="topbar">
+    <a class="topbar-home" href="index.html">ELSON LIN</a>
+    <div class="topbar-links">
+      <a href="videography.html">Videography</a>
+      <a href="photography.html">Photography</a>
+      <a href="on-set.html">On set</a>
+      <a class="current" href="about.html">About</a>
+      <a class="topbar-toggle" href="index.html#build">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M8 5 L3 12 L8 19"/><path d="M16 5 L21 12 L16 19"/>
+        </svg>
+        Build mode
+      </a>
+    </div>
+  </div>
+
+  <section class="bio">
+    <!-- Placeholder, swap for <img src="assets/images/about-photo.jpg"> -->
+    <div class="bio-photo"><span>[ drop-in: your photo ]</span></div>
+    <div>
+      <h1>About</h1>
+      <p>Placeholder. A couple of paragraphs on who you are, how you got into videography/photography, and what you focus on now. Keep it conversational, first person.</p>
+      <p>Placeholder. A line on where you're based (Melbourne) and what kind of work you're currently taking on.</p>
+      <div class="focus-tags">
+        <span>Videography</span>
+        <span>Photography</span>
+        <span>Content strategy</span>
+        <span>Editing</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="process">
+    <div class="process-inner">
+      <h2>How it works</h2>
+      <div class="process-steps">
+        <div class="process-step">
+          <span class="step-num">01</span>
+          <h3>Enquiry</h3>
+          <p>Send over what you're planning, event, brand, timeline, and budget if you have one in mind.</p>
+        </div>
+        <div class="process-step">
+          <span class="step-num">02</span>
+          <h3>Booking</h3>
+          <p>We lock in a date, scope the deliverables, and I confirm what I need from you beforehand.</p>
+        </div>
+        <div class="process-step">
+          <span class="step-num">03</span>
+          <h3>Shoot</h3>
+          <p>Filming or shooting on the day, usually a few hours depending on scope.</p>
+        </div>
+        <div class="process-step">
+          <span class="step-num">04</span>
+          <h3>Delivery</h3>
+          <p>Edited work delivered within an agreed turnaround, with up to two rounds of revisions.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="engage-cta">
+    <h2>Let's talk</h2>
+    <p>If any of this sounds like a fit for what you're working on, get in touch and tell me about it.</p>
+    <a class="engage-btn" href="mailto:elsonlinn.media@gmail.com">Get in touch</a>
+  </section>
+
+  <footer class="page-footer">
+    <span>elsonlinn.media@gmail.com</span>
+    <div class="footer-socials">
+      <a href="https://instagram.com/yourhandle" target="_blank" rel="noopener" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="3" y="3" width="18" height="18" rx="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.2" cy="6.8" r="1"/>
+        </svg>
+      </a>
+      <a href="https://linkedin.com/in/yourhandle" target="_blank" rel="noopener" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <rect x="3" y="3" width="18" height="18" rx="3"/>
+          <line x1="7.5" y1="10" x2="7.5" y2="17"/>
+          <circle cx="7.5" cy="6.8" r="1"/>
+          <path d="M11.5 17v-4.2c0-1.5 1-2.4 2.3-2.4 1.3 0 2.2.9 2.2 2.4V17"/>
+        </svg>
+      </a>
+    </div>
+  </footer>
+
+</body>
+</html>
